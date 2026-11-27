@@ -334,7 +334,14 @@
 .listener-reschedule-time-panel > strong { display: flex; gap: 7px; align-items: center; color: #173d78; font-size: .82rem; }
 .listener-reschedule-time-panel > strong svg { width: 16px; }
 .listener-reschedule-time-panel > span { color: #647b94; font-size: .72rem; line-height: 1.35; }
-.listener-reschedule-time-panel > div { display: grid; gap: 7px; }
+.listener-reschedule-time-panel > div {
+  display: grid;
+  gap: 7px;
+  max-height: 263px;
+  overflow-y: auto;
+  padding-right: 5px;
+  scrollbar-gutter: stable;
+}
 .listener-reschedule-time-panel button { min-height: 38px; padding: 7px 10px; border: 1px solid #c8d8e5; border-radius: 10px; background: #f8fbfd; color: #173d78; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 800; }
 .listener-reschedule-time-panel button:hover { border-color: #315f9c; background: #edf5fb; }
 .listener-reschedule-time-panel button.selected { border-color: #173d78; background: #173d78; color: #fff; }
@@ -470,7 +477,8 @@
 .listener-calendar-grid > button.today > span { background: #e5f1fb; }
 .listener-calendar-grid > button.has-hours { background: #f6fbff; }
 .listener-calendar-grid > button:hover { background: #edf6fd; }
-.listener-calendar-grid > button.selected { position: relative; z-index: 1; background: #e1f0fc; box-shadow: inset 0 0 0 2px #376aa4; }
+.listener-calendar-grid > button.selected { position: relative; background: #e1f0fc; box-shadow: inset 0 0 0 2px #376aa4; }
+.listener-calendar-grid > :nth-last-child(-n + 7):nth-child(7n + 1) { border-bottom-left-radius: 13px; }
 .listener-calendar-grid > button.selected > span { background: #173d78; color: #fff; }
 .listener-calendar-grid small { color: #37618e; font-size: .71rem; font-weight: 700; line-height: 1.2; }
 .listener-day-panel { padding: 30px 27px; border-left: 1px solid #dce7f0; background: #f7fafd; }

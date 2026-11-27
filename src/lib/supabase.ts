@@ -75,7 +75,37 @@ export async function cancelCheckout(bookingId: string) {
   return data
 }
 
-export async function rescheduleAppointment(bookingId: string, slotId: string) {
+export async function availableRescheduleSlots(booking: Appointment) {
+  const durationMinutes = Math.round((Date.parse(booking.ends_at) - Date.parse(booking.starts_at)) / 60000)
+  const [fixedResult, windowsResult] = await Promise.all([
+    getSupabase().rpc('available_slots'),
+    getSupabase().rpc('available_window_starts', { p_duration_minutes: durationMinutes }),
+  ])
+  if (fixedResult.error || windowsResult.error) throw fixedResult.error || windowsResult.error
+  const fixed = (fixedResult.data || []) as Slot[]
+  const windows = (windowsResult.data || []).map((slot: { selection_key: string; window_id: string; listener_id: string; starts_at: string; ends_at: string }) => ({
+    id: slot.selection_key,
+    window_id: slot.window_id,
+    listener_id: slot.listener_id,
+    starts_at: slot.starts_at,
+    ends_at: slot.ends_at,
+  }))
+  return [...fixed, ...windows].filter(slot => slot.listener_id === booking.listener_id && slot.id !== booking.slot_id)
+}
+
+export async function rescheduleAppointment(bookingId: string, slot: Slot) {
+  let slotId = slot.id
+  if (slot.window_id) {
+    const durationMinutes = Math.round((Date.parse(slot.ends_at) - Date.parse(slot.starts_at)) / 60000)
+    const { data, error } = await getSupabase().rpc('claim_window_start', {
+      p_window: slot.window_id,
+      p_starts: slot.starts_at,
+      p_duration_minutes: durationMinutes,
+      p_token: crypto.randomUUID(),
+    })
+    if (error) throw error
+    slotId = (data as { slot_id: string }).slot_id
+  }
   const { data, error } = await getSupabase().functions.invoke('reschedule-appointment', { body: { booking_id: bookingId, slot_id: slotId } })
   if (error) {
     let message = error.message

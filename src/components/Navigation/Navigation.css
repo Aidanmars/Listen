@@ -159,11 +159,11 @@
     grid-template-columns: 1fr;
     gap: 0;
     width: 100%;
-    padding: 6px;
-    border: 1px solid #d7e1eb;
-    border-radius: 13px;
-    background: #fff;
-    box-shadow: 0 10px 28px rgb(0 28 85 / .08);
+    padding: 5px;
+    border: 0;
+    border-radius: 12px;
+    background: rgb(255 255 255 / .72);
+    box-shadow: 0 8px 24px rgb(0 28 85 / .07);
   }
 
   .primary-nav a,
@@ -173,23 +173,23 @@
     grid-template-columns: 22px minmax(0, 1fr) auto;
     gap: 9px;
     width: 100%;
-    min-height: 43px;
-    padding: 0 10px;
+    min-height: 40px;
+    padding: 0 9px;
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: 8px;
     opacity: 0;
     transform: translateX(-14px);
-    transition: opacity .24s ease, transform .28s cubic-bezier(.2, .8, .2, 1), color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+    transition: opacity .24s ease, transform .3s cubic-bezier(.2, .8, .2, 1), color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
   }
 
   .primary-nav > a:not(:last-child)::after,
   .primary-nav > .nav-dropdown:not(:last-child) > button::after {
     position: absolute;
-    right: 10px;
+    right: 9px;
     bottom: -1px;
-    left: 41px;
+    left: 40px;
     height: 1px;
-    background: var(--color-border);
+    background: #e5ebf2;
     content: "";
     pointer-events: none;
   }
@@ -202,10 +202,11 @@
   .mobile-menu-open .primary-nav > :nth-child(4) { transition-delay: .19s; }
   .nav-item-icon,
   .nav-item-chevron { display: block; color: var(--color-muted); }
-  .nav-item-chevron { justify-self: end; transition: transform .18s ease; }
-  .primary-nav a:hover, .primary-nav a:focus-visible, .primary-nav a[aria-current] { border-color: #d7e1eb; background: var(--color-accent-light); box-shadow: none; color: var(--color-primary); transform: translateX(2px); }
+  .nav-item-chevron { justify-self: end; transition: color .18s ease, transform .22s cubic-bezier(.2, .8, .2, 1); }
+  .primary-nav a:hover, .primary-nav a:focus-visible { border-color: #d7e1eb; background: rgb(229 241 251 / .72); box-shadow: none; color: var(--color-primary); transform: translateX(2px); }
+  .primary-nav a[aria-current] { border-color: #c8dbe9; background: var(--color-accent-light); box-shadow: inset 3px 0 0 var(--color-primary); color: var(--color-primary); transform: none; }
   .primary-nav a:hover .nav-item-chevron,
-  .primary-nav a:focus-visible .nav-item-chevron { transform: translateX(2px); }
+  .primary-nav a:focus-visible .nav-item-chevron { color: var(--color-primary); transform: translateX(4px); }
 
   .dropdown-menu {
     position: static;

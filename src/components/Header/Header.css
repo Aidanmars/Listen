@@ -101,12 +101,12 @@
     align-items: center;
     gap: 0 14px;
     min-height: 72px;
-    padding: 8px 18px;
+    padding: 7px 18px;
   }
 
   .logo {
-    width: min(180px, 58vw);
-    height: 54px;
+    width: min(158px, 54vw);
+    height: 48px;
   }
 
   .logo img { padding-left: 0; }
@@ -114,16 +114,18 @@
   .mobile-menu-toggle {
     display: grid;
     place-items: center;
-    width: 46px;
-    height: 46px;
+    width: 42px;
+    height: 42px;
     padding: 0;
     border: 1px solid var(--color-border);
-    border-radius: 14px;
+    border-radius: 13px;
     background: #fff;
     color: var(--color-ink);
     cursor: pointer;
     transition: border-color .2s ease, background-color .2s ease, color .2s ease, box-shadow .2s ease, transform .28s cubic-bezier(.2, .8, .2, 1);
   }
+
+  .mobile-menu-toggle svg { width: 21px; height: 21px; }
 
   .mobile-menu-toggle:hover { border-color: #9eb6ca; background: var(--color-accent-light); color: var(--color-primary); box-shadow: 0 8px 20px rgb(0 28 85 / .11); transform: translateY(-2px); }
   .mobile-menu-toggle:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
@@ -145,7 +147,7 @@
 
   .primary-nav { display: grid; order: 2; }
   .header-actions { display: flex; order: 3; }
-  .mobile-menu-open .primary-nav { max-height: 360px; margin: 14px 0 8px; opacity: 1; pointer-events: auto; visibility: visible; transform: translateY(0); transition-delay: 0s; }
+  .mobile-menu-open .primary-nav { max-height: 340px; margin: 11px 0 8px; opacity: 1; pointer-events: auto; visibility: visible; transform: translateY(0); transition-delay: 0s; }
   .mobile-menu-open .header-actions { max-height: 620px; margin: 0 0 10px; overflow: visible; opacity: 1; pointer-events: auto; visibility: visible; transform: translateY(0); transition-delay: .06s; }
 
   .header-actions {
@@ -235,13 +237,14 @@
 
   .match-button {
     width: 100%;
+    min-height: 44px;
     margin-left: 0;
     order: 2;
   }
 
   .login-button {
     width: 100%;
-    min-height: 42px;
+    min-height: 40px;
     padding: 0 16px;
     border: 1px solid var(--color-border);
     border-radius: 999px;

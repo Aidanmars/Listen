@@ -92,7 +92,7 @@
   .support-workspace-messages .mobile-contacts-open .support-contact-meta { opacity: 1; pointer-events: auto; transition-delay: .1s; }
   .support-workspace-messages .support-conversation { min-height: 510px; margin-left: 68px; transition: filter .28s ease; }
   .support-workspace-messages .mobile-contacts-open .support-conversation { filter: brightness(.94); }
-  .support-workspace-messages .support-contact-rail-toggle { position: absolute; z-index: 5; top: 12px; left: 52px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid #b9cede; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(31,65,110,.12); color: #173d78; cursor: pointer; transition: left .28s cubic-bezier(.22,1,.36,1), transform .18s ease, box-shadow .18s ease; }
+  .support-workspace-messages .support-contact-rail-toggle { position: absolute; z-index: 5; top: 64px; left: 52px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid #b9cede; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(31,65,110,.12); color: #173d78; cursor: pointer; transition: left .28s cubic-bezier(.22,1,.36,1), transform .18s ease, box-shadow .18s ease; }
   .support-workspace-messages .support-contact-rail-toggle:hover { box-shadow: 0 6px 16px rgba(31,65,110,.18); transform: scale(1.04); }
   .support-workspace-messages .support-contact-rail-toggle svg { width: 17px; height: 17px; }
   .support-workspace-messages .mobile-contacts-open .support-contact-rail-toggle { left: calc(min(280px, 82%) - 16px); }

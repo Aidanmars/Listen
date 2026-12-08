@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { Check, Circle, MessageCircle, Plus, Send, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Circle, MessageCircle, Plus, Send, X } from 'lucide-react'
 import { errorMessage, getSupabase } from '../../lib/supabase'
 import './SupportWorkspace.css'
 
@@ -19,6 +19,7 @@ export default function SupportWorkspace({ role, mode, currentUserId, contacts, 
   const [refresh, setRefresh] = useState(0)
   const [todoModalOpen, setTodoModalOpen] = useState(false)
   const [openedTodo, setOpenedTodo] = useState<SupportTodo | null>(null)
+  const [mobileContactsOpen, setMobileContactsOpen] = useState(false)
   const threadRef = useRef<HTMLDivElement>(null)
   const keyFor = (contact: SupportContact) => `${contact.listenerId}:${contact.userId}`
   const selected = contacts.find(contact => keyFor(contact) === selectedKey) || contacts[0]
@@ -147,8 +148,9 @@ export default function SupportWorkspace({ role, mode, currentUserId, contacts, 
     <header><div><span>{mode === 'messages' ? 'Conversations' : 'Shared next steps'}</span><h2>{mode === 'messages' ? 'Messages' : 'To-do list'}</h2><p>{role === 'listener' ? 'Communicate with customers from confirmed sessions.' : 'Keep in touch with your listener between appointments.'}</p></div></header>
     {notice && <p className="support-notice" role="status">{notice}</p>}
     {mode === 'messages' ? <>
-      <div className="support-inbox">
-        <aside className="support-contact-list" aria-label={role === 'listener' ? 'Customer conversations' : 'Listener conversations'}><div className="support-contact-list-heading"><strong>{role === 'listener' ? 'Customers' : 'Listeners'}</strong></div>{contacts.map(contact => { const key = keyFor(contact); const summary = contactSummary(contact); const unread = unreadByContact[key] || 0; return <button type="button" className={key === effectiveSelectedKey ? 'active' : ''} aria-current={key === effectiveSelectedKey ? 'true' : undefined} onClick={() => setSelectedKey(key)} key={key}><span className="support-contact-avatar" aria-hidden="true">{contact.name.trim().charAt(0).toUpperCase()}</span><span className="support-contact-copy"><strong>{contact.name}</strong><small>{summary.preview}</small></span><span className="support-contact-meta">{summary.time && <time>{summary.time}</time>}{unread > 0 && <b aria-label={`${unread} unread messages`}>{unread > 99 ? '99+' : unread}</b>}</span></button> })}</aside>
+      <div className={`support-inbox${mobileContactsOpen ? ' mobile-contacts-open' : ''}`}>
+        <aside className="support-contact-list" aria-label={role === 'listener' ? 'Customer conversations' : 'Listener conversations'}><div className="support-contact-list-heading"><strong>{role === 'listener' ? 'Customers' : 'Listeners'}</strong></div>{contacts.map(contact => { const key = keyFor(contact); const summary = contactSummary(contact); const unread = unreadByContact[key] || 0; return <button type="button" title={contact.name} className={key === effectiveSelectedKey ? 'active' : ''} aria-current={key === effectiveSelectedKey ? 'true' : undefined} onClick={() => { setSelectedKey(key); setMobileContactsOpen(false) }} key={key}><span className="support-contact-avatar" aria-hidden="true">{contact.name.trim().charAt(0).toUpperCase()}</span><span className="support-contact-copy"><strong>{contact.name}</strong><small>{summary.preview}</small></span><span className="support-contact-meta">{summary.time && <time>{summary.time}</time>}{unread > 0 && <b aria-label={`${unread} unread messages`}>{unread > 99 ? '99+' : unread}</b>}</span></button> })}</aside>
+        <button type="button" className="support-contact-rail-toggle" onClick={() => setMobileContactsOpen(open => !open)} aria-label={mobileContactsOpen ? 'Collapse conversations' : 'Open conversations'} aria-expanded={mobileContactsOpen}>{mobileContactsOpen ? <ChevronLeft /> : <ChevronRight />}</button>
         <div className="support-conversation"><div className="support-conversation-heading"><span className="support-contact-avatar" aria-hidden="true">{selected?.name.trim().charAt(0).toUpperCase()}</span><div><strong>{selected?.name}</strong><span>{role === 'listener' ? 'Customer' : 'Listener'}</span></div></div><div className="support-thread" ref={threadRef} aria-live="polite">{thread.map(item => <article className={item.sender_user_id === currentUserId ? 'mine' : ''} key={item.id}><p>{item.body}</p><time>{new Date(item.created_at).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</time></article>)}{thread.length === 0 && <div className="support-thread-empty"><MessageCircle /><strong>No messages yet</strong><span>Start the conversation with {selected?.name}.</span></div>}</div>
         <form className="support-composer" onSubmit={sendMessage}><div><textarea id="support-message" aria-label="Message" value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); if (!busy && draft.trim()) event.currentTarget.form?.requestSubmit() } }} maxLength={2000} rows={3} placeholder="Type a message" required /><button disabled={busy || !draft.trim()}><Send />Send</button></div></form></div>
       </div>

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Update the Obsidian changelog after each successful push.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_ref" in
+    refs/heads/*)
+      py -3.13 scripts/update_changelog.py "$remote_sha" "$local_sha" || true
+      ;;
+  esac
+done

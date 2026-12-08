@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 # Record commits when they are created; this works with CLI, IDE, and GUI pushes.
 previous=$(git rev-parse HEAD~1 2>/dev/null || printf '%040d' 0)
-py -3.13 scripts/update_changelog.py "$previous" HEAD || true
+"C:/Users/tayke/AppData/Local/Programs/Python/Python313/python.exe" scripts/update_changelog.py "$previous" HEAD || true

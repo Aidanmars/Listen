@@ -88,7 +88,7 @@
 @media (max-width: 520px) {
   .how-summary { padding-inline: 18px; }
   .how-product-preview { padding: 18px 0; }
-  .how-preview-track { top: 42px; bottom: 42px; left: 24px; width: 3px; transform: translateX(-50%); }
+  .how-preview-track { top: 84px; bottom: 84px; left: 24px; width: 3px; transform: translateX(-50%); }
   .how-preview-journey { gap: 18px; }
   .how-preview-journey li { grid-template-columns: 48px minmax(0, 1fr); gap: 16px; }
   .how-preview-node { grid-column: 1; grid-row: 1; align-self: center; justify-self: center; width: 48px; height: 48px; border-width: 5px; font-size: 1rem; }

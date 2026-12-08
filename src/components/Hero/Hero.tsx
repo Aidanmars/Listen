@@ -7,7 +7,7 @@ function Hero() {
       <div className="hero-content landing-hero">
         <div className="hero-copy" data-home-reveal="left">
           <h1>Uni life is a lot. You don’t have to carry it alone.</h1>
-          <p>Talk things through with a supportive listener, at your own pace.</p>
+          <p>Talk with someone who listens.</p>
           <a href="/get-matched">Find your listener</a>
         </div>
         <TestimonialsColumn />

@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Clock3, Download, HeartHandshake, HelpCircle, Home, ImagePlus, KeyRound, Layers3, ListChecks, MessageCircle, Save, ShieldCheck, Trash2, UserRound, X, XCircle } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Download, HeartHandshake, HelpCircle, Home, ImagePlus, KeyRound, Layers3, ListChecks, MessageCircle, Save, ShieldCheck, Trash2, UserRound, X, XCircle } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { availableRescheduleSlots, cancelCheckout, createCheckout, customerProfileImageUrl, errorMessage, getSupabase, money, reconcileBundleCheckout, rescheduleAppointment, verifyCurrentPassword, type Appointment, type CreditSummary, type Slot } from '../../lib/supabase'
 import { useSession } from '../../lib/useSession'
@@ -14,6 +14,8 @@ const holdDeadline = (createdAt: string, checkoutExpiresAt: string) => new Date(
 )).toISOString()
 const calendarTimestamp = (value: string | Date) => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
 const calendarText = (value: string) => value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,')
+const localDayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+const slotDayKey = (value: string) => localDayKey(new Date(value))
 type CustomerProfile = { first_name: string; last_name: string; preferred_name: string; date_of_birth: string; mobile: string; contact_email: string; gender: string; profile_image_path: string }
 type CreditAnimation = { from: number; added: number; to: number; phase: 'add' | 'merge' }
 type AccountView = 'home' | 'messages' | 'todos' | 'between' | 'history' | 'profile'
@@ -42,6 +44,44 @@ function PendingCountdown({ expiresAt, onExpired }: { expiresAt: string; onExpir
   }, [expiresAt, onExpired])
   const time = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
   return <span className="account-countdown" aria-label={`Time remaining ${time}`}>{time}</span>
+}
+
+function CustomerRescheduleSchedule({ slots, selectedDay, selectedMonth, selectedSlotId, onDayChange, onMonthChange, onSlotChange }: {
+  slots: Slot[]
+  selectedDay: string
+  selectedMonth: string
+  selectedSlotId: string
+  onDayChange: (day: string) => void
+  onMonthChange: (month: string) => void
+  onSlotChange: (slotId: string) => void
+}) {
+  const availableDays = [...new Set(slots.map(slot => slotDayKey(slot.starts_at)))].sort()
+  const day = availableDays.includes(selectedDay) ? selectedDay : availableDays[0] || ''
+  const monthKey = selectedMonth || day.slice(0, 7)
+  const [year, month] = monthKey.split('-').map(Number)
+  const monthDate = new Date(year, month - 1, 1)
+  const firstWeekday = (monthDate.getDay() + 6) % 7
+  const daysInMonth = new Date(year, month, 0).getDate()
+  const availableDaySet = new Set(availableDays)
+  const firstMonth = availableDays[0]?.slice(0, 7)
+  const lastMonth = availableDays[availableDays.length - 1]?.slice(0, 7)
+  const daySlots = slots.filter(slot => slotDayKey(slot.starts_at) === day).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
+  const shiftMonth = (delta: number) => {
+    const next = new Date(year, month - 1 + delta, 1)
+    const nextMonth = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`
+    onMonthChange(nextMonth)
+    const firstAvailable = availableDays.find(value => value.startsWith(nextMonth))
+    if (firstAvailable) onDayChange(firstAvailable)
+  }
+
+  return <div className="account-reschedule-schedule">
+    <div className="account-reschedule-calendar">
+      <div className="account-reschedule-calendar-toolbar"><strong>{monthDate.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })}</strong><div><button type="button" aria-label="Previous month" disabled={monthKey <= firstMonth} onClick={() => shiftMonth(-1)}><ChevronLeft /></button><button type="button" aria-label="Next month" disabled={monthKey >= lastMonth} onClick={() => shiftMonth(1)}><ChevronRight /></button></div></div>
+      <div className="account-reschedule-weekdays">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(value => <span key={value}>{value}</span>)}</div>
+      <div className="account-reschedule-calendar-grid">{Array.from({ length: firstWeekday }, (_, index) => <span key={`blank-${index}`} />)}{Array.from({ length: daysInMonth }, (_, index) => { const date = new Date(year, month - 1, index + 1); const key = localDayKey(date); return <button type="button" key={key} disabled={!availableDaySet.has(key)} className={day === key ? 'selected' : ''} aria-label={date.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} aria-pressed={day === key} onClick={() => { onDayChange(key); onSlotChange('') }}>{index + 1}</button> })}</div>
+    </div>
+    <div className="account-reschedule-time-panel"><strong><Clock3 />Available times</strong><span>{day ? new Date(`${day}T12:00:00`).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Choose a date'}</span><div>{daySlots.map(slot => <button type="button" className={selectedSlotId === slot.id ? 'selected' : ''} aria-pressed={selectedSlotId === slot.id} key={slot.id} onClick={() => onSlotChange(slot.id)}>{new Date(slot.starts_at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })}</button>)}</div></div>
+  </div>
 }
 
 function AccountPage() {
@@ -73,6 +113,8 @@ function AccountPage() {
   const [rescheduleBooking, setRescheduleBooking] = useState<Appointment | null>(null)
   const [rescheduleSlots, setRescheduleSlots] = useState<Slot[]>([])
   const [rescheduleSlotId, setRescheduleSlotId] = useState('')
+  const [rescheduleDay, setRescheduleDay] = useState('')
+  const [rescheduleMonth, setRescheduleMonth] = useState('')
   const [rescheduleLoading, setRescheduleLoading] = useState(false)
   const [rescheduleError, setRescheduleError] = useState('')
   const [unreadSupport, setUnreadSupport] = useState({ messages: 0, todos: 0 })
@@ -244,12 +286,18 @@ function AccountPage() {
     setRescheduleBooking(booking)
     setRescheduleSlots([])
     setRescheduleSlotId('')
+    setRescheduleDay('')
+    setRescheduleMonth('')
     setRescheduleError('')
     setRescheduleLoading(true)
     try {
       const options = await availableRescheduleSlots(booking)
       setRescheduleSlots(options)
-      if (options[0]) setRescheduleSlotId(options[0].id)
+      if (options[0]) {
+        const firstDay = slotDayKey(options[0].starts_at)
+        setRescheduleDay(firstDay)
+        setRescheduleMonth(firstDay.slice(0, 7))
+      }
     } catch (error) {
       setRescheduleError(errorMessage(error))
     } finally {
@@ -506,7 +554,17 @@ function AccountPage() {
     </div>
     {passwordModalOpen && <div className="account-password-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !changingPassword) { setPasswordModalOpen(false); setPasswordMessage('') } }}><section className="account-password-modal" role="dialog" aria-modal="true" aria-labelledby="account-password-title"><header><div><span className="account-card-label">Account security</span><h2 id="account-password-title">Change password</h2></div><button type="button" aria-label="Close password dialog" disabled={changingPassword} onClick={() => { setPasswordModalOpen(false); setPasswordMessage('') }}><X /></button></header><form onSubmit={changePassword}><label><span>Current password</span><input type="password" name="current_password" autoComplete="current-password" required autoFocus /></label><label><span>New password</span><input type="password" name="new_password" autoComplete="new-password" minLength={8} required /></label><label><span>Confirm new password</span><input type="password" name="confirm_password" autoComplete="new-password" minLength={8} required /></label><small>Use at least 8 characters.</small>{passwordMessage && <p className="account-password-message" role="alert">{passwordMessage}</p>}<div><button type="button" className="account-password-cancel" disabled={changingPassword} onClick={() => { setPasswordModalOpen(false); setPasswordMessage('') }}>Cancel</button><button type="submit" className="account-password-submit" disabled={changingPassword}>{changingPassword ? 'Changing…' : 'Change password'}</button></div></form></section></div>}
     {deleteModalOpen && <div className="account-password-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !deletingAccount) { setDeleteModalOpen(false); setDeleteMessage('') } }}><section className="account-password-modal account-delete-modal" role="dialog" aria-modal="true" aria-labelledby="account-delete-title"><header><div><span className="account-card-label">Permanent action</span><h2 id="account-delete-title">Delete your account?</h2></div><button type="button" aria-label="Close delete account dialog" disabled={deletingAccount} onClick={() => { setDeleteModalOpen(false); setDeleteMessage('') }}><X /></button></header><form onSubmit={deleteAccount}><p>This permanently removes your profile, appointments, messages, to-dos and unused credits. This action cannot be undone.</p><label><span>Type DELETE to confirm</span><input name="delete_confirmation" autoComplete="off" spellCheck={false} required autoFocus /></label>{deleteMessage && <p className="account-password-message" role="alert">{deleteMessage}</p>}<div><button type="button" className="account-password-cancel" disabled={deletingAccount} onClick={() => { setDeleteModalOpen(false); setDeleteMessage('') }}>Cancel</button><button type="submit" className="account-delete-confirm" disabled={deletingAccount}>{deletingAccount ? 'Deleting…' : 'Delete account'}</button></div></form></section></div>}
-    {rescheduleBooking && <div className="account-password-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !rescheduleLoading) setRescheduleBooking(null) }}><section className="account-password-modal account-reschedule-modal" role="dialog" aria-modal="true" aria-labelledby="account-reschedule-title"><header><div><span className="account-card-label">Change appointment</span><h2 id="account-reschedule-title">Choose a new time</h2></div><button type="button" aria-label="Close reschedule dialog" disabled={rescheduleLoading} onClick={() => setRescheduleBooking(null)}><X /></button></header><form onSubmit={submitReschedule}><div className="account-reschedule-current"><span>Current appointment</span><strong>{new Date(rescheduleBooking.starts_at).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })} at {new Date(rescheduleBooking.starts_at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })}</strong></div>{rescheduleLoading && !rescheduleSlots.length ? <p role="status">Loading available times…</p> : rescheduleSlots.length ? <fieldset><legend>Available times with {names[rescheduleBooking.listener_id] || 'your listener'}</legend><div className="account-reschedule-slots">{rescheduleSlots.map(slot => { const start = new Date(slot.starts_at); return <label className={rescheduleSlotId === slot.id ? 'selected' : ''} key={slot.id}><input type="radio" name="new_slot" value={slot.id} checked={rescheduleSlotId === slot.id} onChange={() => setRescheduleSlotId(slot.id)} /><span><strong>{start.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })}</strong><small>{start.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })}</small></span></label> })}</div></fieldset> : !rescheduleLoading && <p>No alternative times are currently available with this listener.</p>}{rescheduleError && <p className="account-password-message" role="alert">{rescheduleError}</p>}<div><button type="button" className="account-password-cancel" disabled={rescheduleLoading} onClick={() => setRescheduleBooking(null)}>Keep current time</button><button type="submit" className="account-password-submit" disabled={rescheduleLoading || !rescheduleSlotId}>{rescheduleLoading ? 'Updating…' : 'Confirm new time'}</button></div></form></section></div>}
+    {rescheduleBooking && <div className="account-password-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !rescheduleLoading) setRescheduleBooking(null) }}>
+      <section className="account-password-modal account-reschedule-modal" role="dialog" aria-modal="true" aria-labelledby="account-reschedule-title">
+        <header><div><span className="account-card-label">Change appointment</span><h2 id="account-reschedule-title">Choose a new time</h2></div><button type="button" aria-label="Close reschedule dialog" disabled={rescheduleLoading} onClick={() => setRescheduleBooking(null)}><X /></button></header>
+        <form onSubmit={submitReschedule}>
+          <div className="account-reschedule-current"><span>Current appointment</span><strong>{new Date(rescheduleBooking.starts_at).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })} at {new Date(rescheduleBooking.starts_at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })}</strong></div>
+          {rescheduleLoading && !rescheduleSlots.length ? <p role="status">Loading available times…</p> : rescheduleSlots.length ? <CustomerRescheduleSchedule slots={rescheduleSlots} selectedDay={rescheduleDay} selectedMonth={rescheduleMonth} selectedSlotId={rescheduleSlotId} onDayChange={setRescheduleDay} onMonthChange={setRescheduleMonth} onSlotChange={setRescheduleSlotId} /> : !rescheduleLoading && <p>No alternative times are currently available with this listener.</p>}
+          {rescheduleError && <p className="account-password-message" role="alert">{rescheduleError}</p>}
+          <div><button type="button" className="account-password-cancel" disabled={rescheduleLoading} onClick={() => setRescheduleBooking(null)}>Keep current time</button><button type="submit" className="account-password-submit" disabled={rescheduleLoading || !rescheduleSlotId}>{rescheduleLoading ? 'Updating…' : 'Confirm new time'}</button></div>
+        </form>
+      </section>
+    </div>}
   </main>
 }
 export default AccountPage

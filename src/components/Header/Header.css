@@ -143,14 +143,16 @@
     transition: max-height .38s cubic-bezier(.2, .8, .2, 1), margin .3s ease, opacity .22s ease, transform .32s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .38s;
   }
 
-  .primary-nav { display: grid; order: 3; }
-  .header-actions { display: flex; order: 2; }
-  .mobile-menu-open .header-actions { max-height: 620px; margin: 14px 0 8px; overflow: visible; opacity: 1; pointer-events: auto; visibility: visible; transform: translateY(0); transition-delay: 0s; }
-  .mobile-menu-open .primary-nav { max-height: 360px; margin: 0 0 10px; opacity: 1; pointer-events: auto; visibility: visible; transform: translateY(0); transition-delay: .06s; }
+  .primary-nav { display: grid; order: 2; }
+  .header-actions { display: flex; order: 3; }
+  .mobile-menu-open .primary-nav { max-height: 360px; margin: 14px 0 8px; opacity: 1; pointer-events: auto; visibility: visible; transform: translateY(0); transition-delay: 0s; }
+  .mobile-menu-open .header-actions { max-height: 620px; margin: 0 0 10px; overflow: visible; opacity: 1; pointer-events: auto; visibility: visible; transform: translateY(0); transition-delay: .06s; }
 
   .header-actions {
+    display: grid;
+    grid-template-columns: 1fr;
     width: 100%;
-    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .header-actions.signed-in > .workspace-button,
@@ -234,9 +236,18 @@
   .match-button {
     width: 100%;
     margin-left: 0;
+    order: 2;
   }
 
-  .login-button { flex: 0 0 auto; }
+  .login-button {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    order: 1;
+    text-align: center;
+  }
   .header-account-menu { margin-left: auto; }
   .header-account-menu[open] { display: grid; flex: 1 0 100%; margin-top: 8px; }
   .header-account-menu[open] > summary { justify-self: end; }
